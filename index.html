@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>متحف أحمد ورحمة</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="A 3D walk-through museum of a couple's photos, played in the browser. Two cartoon characters walk hand in hand through three coloured galleries, open framed pictures, then unlock a night terrace with fireworks, a countdown to the new year and a letter. In Arabic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#17131c;--rose:#d9294a;--cream:#fff4e6;--ink:#1d1720;--gold:#e9b44c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--wine);color:var(--cream);font:16px/1.7 "Readex Pro",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+button{font:600 16px/1 "Readex Pro",sans-serif;border:0;border-radius:999px;min-height:48px;padding:0 22px;background:var(--cream);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.go{background:var(--rose);color:#fff}
+h1,h2{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+[hidden]{display:none!important}
+.fade{transition:opacity .5s}
+.off{opacity:0;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:14px;
+padding:24px 20px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--wine) 12%,#17131ce0 30%,#17131c00 58%)}
+#start h1{font-size:clamp(46px,9vw,78px);line-height:1.15}
+#start p{max-width:34em;text-wrap:balance}
+#start .go{min-width:190px;min-height:56px;font-size:18px;margin-top:4px}
+</style>
+<section id="start" class="fade">
+  <h1 id="title">متحف أحمد ورحمة</h1>
+  <p id="sub"></p>
+  <button class="go" id="play" disabled>بيتجهّز…</button>
+</section>
+
+<style>
+.hud{position:fixed;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+#top{top:calc(14px + env(safe-area-inset-top));inset-inline:14px;justify-content:space-between}
+#count{display:flex;gap:8px;align-items:center;height:48px;padding:0 18px;border-radius:99px;background:var(--cream);color:var(--ink);font-weight:600}
+#count svg{width:20px;fill:var(--rose)}
+.pair{display:flex;gap:10px}
+.dancing #acts button:not(#dance),.dancing #prompt,.dancing #keys,.dancing #cam{display:none}
+.sq{width:48px;padding:0;display:grid;place-items:center}.sq svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#acts{bottom:calc(18px + env(safe-area-inset-bottom));right:16px;flex-direction:column;align-items:stretch}
+#acts button{padding:0 18px}
+#prompt{bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+#prompt button{min-height:54px;box-shadow:0 6px 24px #2008;white-space:nowrap}
+#keys{bottom:calc(20px + env(safe-area-inset-bottom));left:18px;color:var(--cream);font-size:14px;text-shadow:0 1px 4px #000a;line-height:1.9;display:block;text-align:left}
+#toast{top:92px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--cream);padding:12px 22px;border-radius:18px;text-align:center}
+#stick{position:fixed;z-index:3;width:116px;height:116px;border-radius:50%;background:#fff4e633;border:2px solid #fff4e688;pointer-events:none;transform:translate(-50%,-50%)}
+#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--cream)}
+@media(hover:none){#keys{display:none}#prompt{bottom:calc(268px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){#keys{display:none}}
+</style>
+<div id="ui" class="fade off" inert>
+  <div class="hud" id="top">
+    <div id="count" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 14.6 3 8.7A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 9 2.1C21 14.6 12 21 12 21z"/></svg><span id="num"></span></div>
+    <div class="pair"><button class="sq" id="cam" aria-label="صورة تذكارية"><svg viewBox="0 0 24 24"><path d="M4 8h3.2L9 5h6l1.8 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+    <button class="sq" id="mute" aria-label="الصوت" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+  </div>
+  <div class="hud" id="acts"><button class="go" id="dance" hidden>نرقص</button><button id="hug">حضن</button><button id="jump">نُط</button><button id="swap">بدّل الشخصية</button></div>
+  <div class="hud" id="prompt" hidden><button class="go" id="act"></button></div>
+  <div class="hud" id="keys">الأسهم أو WASD للمشي، وShift للجري<br>اسحب بالماوس عشان تلف، وE للصورة</div>
+</div>
+<div class="hud fade off" id="toast" role="status"></div>
+<div id="stick" hidden><i></i></div>
+
+<style>
+#verse p{margin:0}#verse{position:fixed;z-index:4;inset-inline:0;bottom:0;padding:70px 16px calc(26px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(to top,#17131cf2 45%,#17131c00);pointer-events:none}
+#verse p{font:700 clamp(22px,3.6vw,34px)/1.75 "Aref Ruqaa",serif;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s}#verse p.in{opacity:1;transform:none}
+@media(min-width:760px){#verse{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:64px}}
+#photo{position:fixed;z-index:4;inset-inline:0;bottom:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 20px calc(24px + env(safe-area-inset-bottom));background:#17131cf5}
+#photo h2{font-size:32px}#photo p{font-size:18px;max-width:32em;text-wrap:balance}#photo button{margin-top:6px}
+#letter{position:fixed;z-index:6;inset:0;display:grid;place-items:center;padding:16px;background:#1a0a24b8;overflow:auto}
+#letter article{width:min(540px,100%);background:var(--cream);color:var(--ink);border-radius:6px;padding:40px 34px 30px;text-align:center;display:grid;gap:14px;justify-items:center;box-shadow:0 24px 80px #0009}
+#letter h2{font-size:clamp(34px,6vw,46px);color:var(--rose)}
+#letter article p{font-size:18px;max-width:26em}
+#letter .sig{font:700 28px "Aref Ruqaa",serif}
+#snap{position:fixed;z-index:6;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:#1a0a24d9;text-align:center}
+#snap img{max-width:min(92vw,480px);max-height:calc(100dvh - 190px);border-radius:4px;box-shadow:0 20px 70px #000a;transform:rotate(-1.5deg);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#snap div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#flash{position:fixed;z-index:7;inset:0;background:#fff;transition:opacity .6s}
+</style>
+<section id="snap" class="fade off" inert role="dialog" aria-modal="true" aria-label="صورة تذكارية"><img id="si" alt="صورة تذكارية ليكم في المتحف"><p id="sm" role="status"></p><div><button class="go" id="save">احفظ الصورة</button><button id="sc">نكمّل المشي</button></div></section>
+<div id="flash" class="off" aria-hidden="true"></div>
+<div id="verse" class="fade off" inert aria-live="polite"></div>
+<section id="photo" class="fade off" inert aria-live="polite"><h2 id="pt"></h2><p id="pn"></p><button id="back">نكمّل المشي</button></section>
+<section id="letter" class="fade off" inert role="dialog" aria-modal="true" aria-labelledby="lt"><article><h2 id="lt"></h2><div id="lb"></div><p class="sig" id="ls"></p><button class="go" id="lc">نكمّل المشي</button></article></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script>
+addEventListener('error',e=>{if(!window.__ready){const b=document.getElementById('play');b.textContent='المتصفح مقدرش يفتح المتحف. جرّب تحدّث الصفحة';}},true);
+</script>
+<script type="module" src="game/main.js"></script>
+</body>
+</html>
